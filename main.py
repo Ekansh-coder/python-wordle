@@ -10,11 +10,23 @@ def clearscreen():
 
 def loadwords():
     with open("words.txt", "r") as file:
-        return [line.strip().lower() for line in file if len(line.strip()) == 5]
+        wordlista = [line.strip().lower() for line in file if len(line.strip()) == 5]
+    return sorted(wordlista)
+
 def search(target, wordlist):
-    for word in wordlist:
-        if word == target:
+    low = 0
+    high = len(wordlist) - 1
+
+    while low<=high:
+        mid = (low+high)//2
+        midword = wordlist[mid]
+
+        if midword == target:
             return True
+        elif midword < target:
+            low = mid + 1
+        else:
+            high = mid - 1
     return False
 
 def getword():
