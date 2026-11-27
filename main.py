@@ -1,4 +1,7 @@
 import random
+import os
+
+os.system("")
 
 def getword():
     with open("words.txt", "r") as file:
@@ -17,7 +20,30 @@ def guess():
         else:
             return guess
 
+GREEN = "\033[42;30m"
+YELLOW = "\033[43;30m"
+GRAY = "\033[100;97m"
+RESET = "\033[0m"
+
+def checkguess(pguess, word):
+    #initiall every word has to be gray by default
+    result = [f"{GRAY} {letter.upper()} {RESET}" for letter in pguess]
+    hiddenword = list(word)
+
+    for i in range(5):
+        if pguess[i] == word[i]:
+            result[i] = f"{GREEN} {pguess[i].upper()} {RESET}"
+            hiddenword[i] = None
+    for i in range(5):
+        if GREEN not in result[i] and pguess[i] in hiddenword:
+            result[i] = f"{YELLOW} {pguess[i].upper()} {RESET}"
+            matchedindex = hiddenword.index(pguess[i])
+            hiddenword[matchedindex] = None
+
+    return "".join(result)
+
 currword = getword()
+print("TEST: THE WORD IS", currword)
 playerguess = guess()
-print("player guess is", playerguess)
-print("the word is",currword)
+feedback = checkguess(playerguess, currword)
+print(feedback)
