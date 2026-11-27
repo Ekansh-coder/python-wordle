@@ -20,11 +20,23 @@ So I made this simple python wordle game which doesn't rely that much on externa
 ## How To Run The Game 
 
 ### Option 1: Download executable file (Windows - No python required!)
-1. Go to the [**Releases**] (https://github.com/Ekansh-coder/python-wordle/releases) page of this repository.
+1. Go to the [**Releases**](https://github.com/Ekansh-coder/python-wordle/releases) page of this repository.
 2. Download `python-wordle.exe` under the latest release.
 3. Run the file directly or from command prompt to play it! Enjoy!
 
 I challenge everyone to get a three winstreak!
+
+### Option 2: Run from source (Windows, macOS, Linux - needs Python)
+1. **Clone the repository**
+```sh
+git clone https://github.com/Ekansh-coder/python-wordle.git
+cd python-wordle
+```
+
+2. **Run the game!**
+```
+python main.py
+```
 
 ## AI Declaration
 
