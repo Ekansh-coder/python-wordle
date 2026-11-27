@@ -1,5 +1,6 @@
 import random
 import os
+import sys
 
 os.system("")
 
@@ -15,7 +16,9 @@ def clearscreen(stats):
 
 #Loading all words from words.txt into a sorted list
 def loadwords():
-    with open("words.txt", "r") as file:
+    basedir = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    filepath = os.path.join(basedir, "words.txt")
+    with open(filepath, "r", encoding="utf-8") as file:
         wordlista = [line.strip().lower() for line in file if len(line.strip()) == 5]
     return sorted(wordlista)
 
@@ -64,11 +67,11 @@ def checkguess(pguess, word):
     result = [f"{GRAY} {letter.upper()} {RESET}" for letter in pguess]
     hiddenword = list(word)
 
-    for i in range(5):
+    for i in range(5): #Checking for greens
         if pguess[i] == word[i]:
             result[i] = f"{GREEN} {pguess[i].upper()} {RESET}"
             hiddenword[i] = None
-    for i in range(5):
+    for i in range(5): #Checking for yellows
         if GREEN not in result[i] and pguess[i] in hiddenword:
             result[i] = f"{YELLOW} {pguess[i].upper()} {RESET}"
             matchedindex = hiddenword.index(pguess[i])
@@ -88,7 +91,7 @@ def printboard(board, attempts=6):
         print(emptyrow)
     print()
 
-COLOURRANK = {
+COLOURRANK = { #Ranking colours on priority
     None: 0,
     GRAY: 1,
     YELLOW: 2, 
@@ -100,12 +103,12 @@ def updatekeyboard(keyboard, pguess, word):
     hiddenword = list(word)
     guesscolours = [GRAY] * 5
 
-    for i in range(5): 
+    for i in range(5):  #Scanning for greens
         if pguess[i] == word[i]:
             guesscolours[i] = GREEN
             hiddenword[i] = None
 
-    for i in range(5):
+    for i in range(5): #Scanning for yellows
         if guesscolours[i] == GRAY and pguess[i] in hiddenword:
             guesscolours[i] = YELLOW
             hiddenword[hiddenword.index(pguess[i])] = None
@@ -134,6 +137,7 @@ def printkeyboard(keyboard):
 
 #Play one round
 def playround(wordlist, stats):
+    #Variables
     currword = random.choice(wordlist)
     attempts = 6 
     board= []
@@ -144,6 +148,7 @@ def playround(wordlist, stats):
 
     printboard(board, attempts)
     printkeyboard(keyboard)
+
     for turn in range(1, attempts+1):
         print(f"Guess {turn}/{attempts}")
         playerguess = guess(guessedwords, wordlist)
@@ -170,9 +175,11 @@ def playround(wordlist, stats):
 
     stats["played"]+=1
     stats["streak"]=0
+
     clearscreen(stats)
     printboard(board, attempts)
     printkeyboard(keyboard)
+    
     print(f"Game over! The word was {currword.upper()}")
 
 #Main
