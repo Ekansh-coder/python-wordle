@@ -3,6 +3,9 @@ import os
 
 os.system("")
 
+def clearscreen():
+    os.system("cls" if os.name == "nt" else "clear")
+
 def getword():
     with open("words.txt", "r") as file:
         words = [line.strip().lower() for line in file if len(line.strip()) == 5]
@@ -55,7 +58,7 @@ def playgame():
         playerguess = guess()
         feedback = checkguess(playerguess, currword)
         board.append(feedback)
-
+        clearscreen()
         print()
         for row in board:
             print(row)
