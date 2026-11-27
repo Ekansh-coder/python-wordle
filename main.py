@@ -7,13 +7,23 @@ def clearscreen():
     os.system("cls" if os.name == "nt" else "clear")
     print("\n---------PYTHON WORDLE---------\n\n\n")
 
+
+def loadwords():
+    with open("words.txt", "r") as file:
+        return [line.strip().lower() for line in file if len(line.strip()) == 5]
+def search(target, wordlist):
+    for word in wordlist:
+        if word == target:
+            return True
+    return False
+
 def getword():
     with open("words.txt", "r") as file:
         words = [line.strip().lower() for line in file if len(line.strip()) == 5]
         #were only getting the word if it has exactly 5 words after removing the rogue spaces
     return random.choice(words)
 
-def guess(pastguesses):
+def guess(pastguesses, validwords):
     while True:
         guess = input("Enter your guess: ").strip().lower()
 
@@ -23,6 +33,8 @@ def guess(pastguesses):
             print("Invalid guess! The word contains only alphabets from A-Z.")
         elif guess in pastguesses:
             print("You have already guessed that word! Try a different one.")
+        elif not search(guess, validwords):
+            print("Not a valid word from list! Please enter a valid word.")
         else:
             return guess
 
@@ -49,6 +61,7 @@ def checkguess(pguess, word):
     return "".join(result)
 
 def playgame():
+    wordlist = loadwords()
     currword = getword()
     attempts = 6 
     board= []
@@ -59,7 +72,7 @@ def playgame():
 
     for turn in range(1, attempts+1):
         print(f"Guess {turn}/{attempts}")
-        playerguess = guess(guessedwords)
+        playerguess = guess(guessedwords, wordlist)
         guessedwords.add(playerguess)
         feedback = checkguess(playerguess, currword)
         board.append(feedback)
