@@ -3,16 +3,19 @@ import os
 
 os.system("")
 
+#Function to clear the screen
 def clearscreen():
     os.system("cls" if os.name == "nt" else "clear")
     print("\n---------PYTHON WORDLE---------\n\n\n")
+    print("Guess the 5 letter word in six tries or less!")
 
-
+#Loading all words from words.txt into a sorted list
 def loadwords():
     with open("words.txt", "r") as file:
         wordlista = [line.strip().lower() for line in file if len(line.strip()) == 5]
     return sorted(wordlista)
 
+#Binary search to check if the word is in the list of words
 def search(target, wordlist):
     low = 0
     high = len(wordlist) - 1
@@ -29,6 +32,7 @@ def search(target, wordlist):
             high = mid - 1
     return False
 
+#Process the players guess
 def guess(pastguesses, validwords):
     while True:
         guess = input("Enter your guess: ").strip().lower()
@@ -44,11 +48,13 @@ def guess(pastguesses, validwords):
         else:
             return guess
 
+#Storing the colours 
 GREEN = "\033[42;30m"
 YELLOW = "\033[43;30m"
 GRAY = "\033[100;97m"
 RESET = "\033[0m"
 
+#Check the users guess nad process the colours
 def checkguess(pguess, word):
     #initiall every word has to be gray by default
     result = [f"{GRAY} {letter.upper()} {RESET}" for letter in pguess]
@@ -66,6 +72,7 @@ def checkguess(pguess, word):
 
     return "".join(result)
 
+#Print the empty board (the attempts that have not been guessed)
 def printboard(board, attempts=6):
     for row in board:
         print(row)
@@ -77,25 +84,74 @@ def printboard(board, attempts=6):
         print(emptyrow)
     print()
 
+COLOURRANK = {
+    None: 0,
+    GRAY: 1,
+    YELLOW: 2, 
+    GREEN: 3
+}
+
+#Update keyboard with guesses and word
+def updatekeyboard(keyboard, pguess, word):
+    hiddenword = list(word)
+    guesscolours = [GRAY] * 5
+
+    for i in range(5): 
+        if pguess[i] == word[i]:
+            guesscolours[i] = GREEN
+            hiddenword[i] = None
+
+    for i in range(5):
+        if guesscolours[i] == GRAY and pguess[i] in hiddenword:
+            guesscolours[i] = YELLOW
+            hiddenword[hiddenword.index(pguess[i])] = None
+
+    for i in range(5):
+        letter = pguess[i].upper()
+        newcolor = guesscolours[i]
+        if COLOURRANK[newcolor] > COLOURRANK[keyboard[letter]]:
+            keyboard[letter] = newcolor
+
+#Printing the keyboard
+def printkeyboard(keyboard):
+    rows = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"]
+    indents = ["", "  ", "    "]
+
+    for rowindex, row in enumerate(rows):
+        keys = []
+        for letter in row:
+            color = keyboard[letter]
+            if color:
+                keys.append(f"{color} {letter} {RESET}")
+            else:
+                keys.append(f"[{letter}]")
+        print(indents[rowindex] + " ".join(keys))
+    print()
+
+#Play one round
 def playround(wordlist):
     currword = random.choice(wordlist)
     attempts = 6 
     board= []
     guessedwords = set()
+    keyboard = {letter : None for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"}
 
     clearscreen()
-    print("Guess the 5 letter word in six tries or less!")
-
 
     printboard(board, attempts)
+    printkeyboard(keyboard)
     for turn in range(1, attempts+1):
         print(f"Guess {turn}/{attempts}")
         playerguess = guess(guessedwords, wordlist)
         guessedwords.add(playerguess)
+        
         feedback = checkguess(playerguess, currword)
         board.append(feedback)
+        updatekeyboard(keyboard, playerguess, currword)
+
         clearscreen()
         printboard(board, attempts)
+        printkeyboard(keyboard)
 
         if playerguess == currword:
             print(f"You won in {turn}/{attempts} tries!")
@@ -103,6 +159,7 @@ def playround(wordlist):
     print(f"Game over! The word was {currword.upper()}")
     return False
 
+#Main
 def main():
     wordlist = loadwords()
     gamesplayed = 0 
