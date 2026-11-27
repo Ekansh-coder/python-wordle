@@ -72,8 +72,7 @@ def checkguess(pguess, word):
 
     return "".join(result)
 
-def playgame():
-    wordlist = loadwords()
+def playround(wordlist):
     currword = getword()
     attempts = 6 
     board= []
@@ -96,7 +95,32 @@ def playgame():
 
         if playerguess == currword:
             print(f"You won in {turn}/{attempts} tries!")
-            return
+            return True
     print(f"Game over! The word was {currword.upper()}")
+    return False
 
-playgame()
+def main():
+    wordlist = loadwords()
+    gamesplayed = 0 
+    wins = 0
+
+    while True:
+        won = playround(wordlist)
+        gamesplayed += 1
+        if won:
+            wins+=1
+
+        print(f"Score: {wins}/{gamesplayed} wins")
+
+        while True:
+            choice = input("Play again? (y/n): ").strip().lower()
+            if choice in ("y", "yes"):
+                break
+            elif choice in ("n", "no"):
+                print("Thank you for playing!")
+                return
+            else:
+                print("Please enter a valid choice.")
+
+
+main()
