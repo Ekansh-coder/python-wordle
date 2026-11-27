@@ -14,8 +14,7 @@ So I made this simple python wordle game which doesn't rely that much on externa
 
 ## Tech Stack
 
-* **Language:** Made in Python (Only used standard libraries, no external pip dependencies)
-* **Built in modules:** `random` for word selection, `os` for cross platform clearing of terminal and windows ANSI initialization. `sys` to resolve bundled asset paths.
+Made in python with os, random, and the sys package.
 
 ## How To Run The Game 
 

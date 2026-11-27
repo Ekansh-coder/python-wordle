@@ -63,21 +63,20 @@ RESET = "\033[0m"
 
 #Check the users guess nad process the colours
 def checkguess(pguess, word):
-    #initiall every word has to be gray by default
-    result = [f"{GRAY} {letter.upper()} {RESET}" for letter in pguess]
+    guesscolours = [GRAY] * 5
     hiddenword = list(word)
 
     for i in range(5): #Checking for greens
         if pguess[i] == word[i]:
-            result[i] = f"{GREEN} {pguess[i].upper()} {RESET}"
+            guesscolours[i] = GREEN
             hiddenword[i] = None
     for i in range(5): #Checking for yellows
-        if GREEN not in result[i] and pguess[i] in hiddenword:
-            result[i] = f"{YELLOW} {pguess[i].upper()} {RESET}"
-            matchedindex = hiddenword.index(pguess[i])
-            hiddenword[matchedindex] = None
+        if guesscolours[i] == GRAY and pguess[i] in hiddenword:
+            guesscolours[i] = YELLOW
+            hiddenword[hiddenword.index(pguess[i])] = None
 
-    return "".join(result)
+    result = [f"{guesscolours[i]} {pguess[i].upper()} {RESET}" for i in range(5)] 
+    return "".join(result), guesscolours
 
 #Print the empty board (the attempts that have not been guessed)
 def printboard(board, attempts=6):
@@ -98,24 +97,17 @@ COLOURRANK = { #Ranking colours on priority
     GREEN: 3
 }
 
+EMOJIMAP = {
+    GREEN: f"{GREEN} [G] {RESET}",
+    YELLOW: f"{YELLOW} [Y] {RESET}",
+    GRAY: f"{GRAY} [N] {RESET}" 
+}
+
 #Update keyboard with guesses and word
-def updatekeyboard(keyboard, pguess, word):
-    hiddenword = list(word)
-    guesscolours = [GRAY] * 5
-
-    for i in range(5):  #Scanning for greens
-        if pguess[i] == word[i]:
-            guesscolours[i] = GREEN
-            hiddenword[i] = None
-
-    for i in range(5): #Scanning for yellows
-        if guesscolours[i] == GRAY and pguess[i] in hiddenword:
-            guesscolours[i] = YELLOW
-            hiddenword[hiddenword.index(pguess[i])] = None
-
+def updatekeyboard(keyboard, pguess, word, guescolours):
     for i in range(5):
         letter = pguess[i].upper()
-        newcolor = guesscolours[i]
+        newcolor = guescolours[i]
         if COLOURRANK[newcolor] > COLOURRANK[keyboard[letter]]:
             keyboard[letter] = newcolor
 
@@ -135,12 +127,20 @@ def printkeyboard(keyboard):
         print(indents[rowindex] + " ".join(keys))
     print()
 
+def printsharegrid(colorhistory, won, attempts=6):
+    score = f"{len(colorhistory)}/{attempts}" if won else f"X/{attempts}"
+    print(f"\nScore:\n")
+    for row in colorhistory:
+        print("".join(EMOJIMAP[color] for color in row))
+    print()
+
 #Play one round
 def playround(wordlist, stats):
     #Variables
     currword = random.choice(wordlist)
     attempts = 6 
     board= []
+    colorhistory = []
     guessedwords = set()
     keyboard = {letter : None for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"}
 
@@ -154,9 +154,10 @@ def playround(wordlist, stats):
         playerguess = guess(guessedwords, wordlist)
         guessedwords.add(playerguess)
         
-        feedback = checkguess(playerguess, currword)
+        feedback, guesscolors = checkguess(playerguess, currword)
         board.append(feedback)
-        updatekeyboard(keyboard, playerguess, currword)
+        colorhistory.append(guesscolors)
+        updatekeyboard(keyboard, playerguess, currword, guesscolors)
 
         clearscreen(stats)
         printboard(board, attempts)
@@ -171,6 +172,7 @@ def playround(wordlist, stats):
             printboard(board, attempts)
             printkeyboard(keyboard)
             print(f"You won in {turn}/{attempts} tries!")
+            printsharegrid(colorhistory, won=True, attempts=attempts)
             return 
 
     stats["played"]+=1
@@ -181,9 +183,11 @@ def playround(wordlist, stats):
     printkeyboard(keyboard)
     
     print(f"Game over! The word was {currword.upper()}")
+    printsharegrid(colorhistory, won=False, attempts=attempts)
 
 #Main
 def main():
+
     wordlist = loadwords()
     stats = {
         "played":0,
