@@ -4,9 +4,13 @@ import os
 os.system("")
 
 #Function to clear the screen
-def clearscreen():
+def clearscreen(stats):
     os.system("cls" if os.name == "nt" else "clear")
     print("\n---------PYTHON WORDLE---------\n\n\n")
+
+    winpct = int((stats["wins"] / stats["played"]) * 100) if stats["played"] > 0 else 0
+    print(f"Played: {stats['played']} | Wins: {stats['wins']} ({winpct}%) | Streak: {stats['streak']}\n")
+
     print("Guess the 5 letter word in six tries or less!")
 
 #Loading all words from words.txt into a sorted list
@@ -129,14 +133,14 @@ def printkeyboard(keyboard):
     print()
 
 #Play one round
-def playround(wordlist):
+def playround(wordlist, stats):
     currword = random.choice(wordlist)
     attempts = 6 
     board= []
     guessedwords = set()
     keyboard = {letter : None for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"}
 
-    clearscreen()
+    clearscreen(stats)
 
     printboard(board, attempts)
     printkeyboard(keyboard)
@@ -149,30 +153,39 @@ def playround(wordlist):
         board.append(feedback)
         updatekeyboard(keyboard, playerguess, currword)
 
-        clearscreen()
+        clearscreen(stats)
         printboard(board, attempts)
         printkeyboard(keyboard)
 
         if playerguess == currword:
+            stats["played"] += 1
+            stats["wins"] += 1
+            stats["streak"] += 1
+
+            clearscreen(stats)
+            printboard(board, attempts)
+            printkeyboard(keyboard)
             print(f"You won in {turn}/{attempts} tries!")
-            return True
+            return 
+
+    stats["played"]+=1
+    stats["streak"]=0
+    clearscreen(stats)
+    printboard(board, attempts)
+    printkeyboard(keyboard)
     print(f"Game over! The word was {currword.upper()}")
-    return False
 
 #Main
 def main():
     wordlist = loadwords()
-    gamesplayed = 0 
-    wins = 0
+    stats = {
+        "played":0,
+        "wins": 0,
+        "streak":0
+    }
 
     while True:
-        won = playround(wordlist)
-        gamesplayed += 1
-        if won:
-            wins+=1
-
-        print(f"Score: {wins}/{gamesplayed} wins")
-
+        playround(wordlist, stats)
         while True:
             choice = input("Play again? (y/n): ").strip().lower()
             if choice in ("y", "yes"):
