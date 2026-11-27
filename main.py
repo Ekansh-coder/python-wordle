@@ -5,6 +5,7 @@ os.system("")
 
 def clearscreen():
     os.system("cls" if os.name == "nt" else "clear")
+    print("\n---------PYTHON WORDLE---------\n\n\n")
 
 def getword():
     with open("words.txt", "r") as file:
@@ -12,7 +13,7 @@ def getword():
         #were only getting the word if it has exactly 5 words after removing the rogue spaces
     return random.choice(words)
 
-def guess():
+def guess(pastguesses):
     while True:
         guess = input("Enter your guess: ").strip().lower()
 
@@ -20,6 +21,8 @@ def guess():
             print("Invalid guess! The word has to be five letters long!")
         elif not guess.isalpha():
             print("Invalid guess! The word contains only alphabets from A-Z.")
+        elif guess in pastguesses:
+            print("You have already guessed that word! Try a different one.")
         else:
             return guess
 
@@ -49,13 +52,15 @@ def playgame():
     currword = getword()
     attempts = 6 
     board= []
+    guessedwords = set()
 
-    print("\n---------PYTHON WORDLE---------")
+    print("\n---------PYTHON WORDLE---------\n\n\n")
     print("Guess the 5 letter word in six tries or less!")
 
     for turn in range(1, attempts+1):
         print(f"Guess {turn}/{attempts}")
-        playerguess = guess()
+        playerguess = guess(guessedwords)
+        guessedwords.add(playerguess)
         feedback = checkguess(playerguess, currword)
         board.append(feedback)
         clearscreen()
