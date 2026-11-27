@@ -42,8 +42,28 @@ def checkguess(pguess, word):
 
     return "".join(result)
 
-currword = getword()
-print("TEST: THE WORD IS", currword)
-playerguess = guess()
-feedback = checkguess(playerguess, currword)
-print(feedback)
+def playgame():
+    currword = getword()
+    attempts = 6 
+    board= []
+
+    print("\n---------PYTHON WORDLE---------")
+    print("Guess the 5 letter word in six tries or less!")
+
+    for turn in range(1, attempts+1):
+        print(f"Guess {turn}/{attempts}")
+        playerguess = guess()
+        feedback = checkguess(playerguess, currword)
+        board.append(feedback)
+
+        print()
+        for row in board:
+            print(row)
+        print()
+
+        if playerguess == currword:
+            print(f"You won in {turn}/{attempts} tries!")
+            return
+    print(f"Game over! The word was {currword.upper()}")
+
+playgame()
