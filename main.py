@@ -29,12 +29,6 @@ def search(target, wordlist):
             high = mid - 1
     return False
 
-def getword():
-    with open("words.txt", "r") as file:
-        words = [line.strip().lower() for line in file if len(line.strip()) == 5]
-        #were only getting the word if it has exactly 5 words after removing the rogue spaces
-    return random.choice(words)
-
 def guess(pastguesses, validwords):
     while True:
         guess = input("Enter your guess: ").strip().lower()
@@ -72,15 +66,28 @@ def checkguess(pguess, word):
 
     return "".join(result)
 
+def printboard(board, attempts=6):
+    for row in board:
+        print(row)
+
+    remainingrows = attempts-len(board)
+    emptyrow = "".join(["[ ]" for _ in range(5)])
+
+    for _ in range(remainingrows):
+        print(emptyrow)
+    print()
+
 def playround(wordlist):
-    currword = getword()
+    currword = random.choice(wordlist)
     attempts = 6 
     board= []
     guessedwords = set()
 
-    print("\n---------PYTHON WORDLE---------\n\n\n")
+    clearscreen()
     print("Guess the 5 letter word in six tries or less!")
 
+
+    printboard(board, attempts)
     for turn in range(1, attempts+1):
         print(f"Guess {turn}/{attempts}")
         playerguess = guess(guessedwords, wordlist)
@@ -88,10 +95,7 @@ def playround(wordlist):
         feedback = checkguess(playerguess, currword)
         board.append(feedback)
         clearscreen()
-        print()
-        for row in board:
-            print(row)
-        print()
+        printboard(board, attempts)
 
         if playerguess == currword:
             print(f"You won in {turn}/{attempts} tries!")
