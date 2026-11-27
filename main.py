@@ -12,7 +12,7 @@ def clearscreen(stats):
     winpct = int((stats["wins"] / stats["played"]) * 100) if stats["played"] > 0 else 0
     print(f"Played: {stats['played']} | Wins: {stats['wins']} ({winpct}%) | Streak: {stats['streak']}\n")
 
-    print("Guess the 5 letter word in six tries or less!")
+    print("Guess the 5 letter word in six tries or less! (type QUIT to give up!)")
 
 #Loading all words from words.txt into a sorted list
 def loadwords():
@@ -44,7 +44,9 @@ def guess(pastguesses, validwords):
     while True:
         guess = input("Enter your guess: ").strip().lower()
 
-        if len(guess) != 5:
+        if guess == "quit":
+            return "quit"
+        elif len(guess) != 5:
             print("Invalid guess! The word has to be five letters long!")
         elif not guess.isalpha():
             print("Invalid guess! The word contains only alphabets from A-Z.")
@@ -152,6 +154,10 @@ def playround(wordlist, stats):
     for turn in range(1, attempts+1):
         print(f"Guess {turn}/{attempts}")
         playerguess = guess(guessedwords, wordlist)
+
+        if playerguess == "quit":
+            break
+
         guessedwords.add(playerguess)
         
         feedback, guesscolors = checkguess(playerguess, currword)
